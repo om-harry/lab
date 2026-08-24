@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi 4 - Jam Analog Interaktif</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* 1. Styling Top Navbar */
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            background-color: #1e293b;
+            border-bottom: 1px solid #334155;
+            position: relative;
+            z-index: 50;
+        }
+
+        .brand {
+            font-weight: bold;
+            font-size: 1.125rem;
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        .nav-links a.active {
+            background-color: #334155;
+            color: #38bdf8;
+        }
+
+        /* 2. Styling Dropdown Menu (Klik) */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropbtn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .dropbtn:hover {
+            color: #ffffff;
+        }
+
+        .dropdown-content {
+            display: none; /* Sembunyi secara default */
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 0.5rem;
+            background-color: #1e293b;
+            min-width: 200px;
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.4);
+            border: 1px solid #334155;
+            border-radius: 0.5rem;
+            padding: 0.5rem 0;
+            z-index: 9999;
+        }
+
+        /* Kelas aktif dari JavaScript saat diklik */
+        .dropdown-content.show {
+            display: flex !important;
+            flex-direction: column;
+        }
+
+        .dropdown-content a {
+            padding: 0.5rem 1rem;
+            white-space: nowrap;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #334155;
+            color: #38bdf8;
+        }
+
+        /* 3. Style Jam SVG (Clocky) */
+        .hand {
+            transform-origin: 150px 150px;
+            transition: transform 0.05s cubic-bezier(0.4, 2.08, 0.55, 0.44);
+            cursor: pointer;
+        }
+        
+        .hand-dragging {
+            transition: none !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- 🌐 Top Navbar Navigation -->
+    <header class="top-navbar">
+        <a href="index.html" class="brand">Harry Lab 🧪</a>
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="halaman-simulasi1.html">Tata Surya 3D</a>
+            <a href="halaman-simulasi2.html">Inti Bumi 3D</a>
+            
+            <!-- Menu Dropdown Simulasi -->
+            <div class="dropdown">
+                <button onclick="toggleDropdown()" class="dropbtn">Simulasi Lainnya ▾</button>
+                <div id="myDropdown" class="dropdown-content">
+                    <a href="halaman-simulasi3.html">Mengenal Tata Surya</a>
+                    <a href="simulasi4.html" class="active">Simulasi 4 (Jam Analog)</a>
+                    <!-- Tempat untuk Simulasi 5 s/d 10 nanti -->
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ⏰ Header Utama Application CLOCKY -->
+    <div class="border-b border-slate-800/80 bg-slate-950/40 p-4">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2.5 rounded-xl text-white shadow-lg shadow-blue-500/30">
+                    ⏱️
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wide text-blue-400">CLOCKY</h1>
+                    <p class="text-xs text-slate-400">Media Belajar & Simulasi Jam Analog Interaktif</p>
+                </div>
+            </div>
+
+            <!-- Mode Selector -->
+            <div class="flex bg-slate-950/80 p-1.5 rounded-xl border border-slate-800 text-xs font-semibold gap-1">
+                <button id="btnFree" onclick="setMode('free')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow">Putar Bebas</button>
+                <button id="btnReal" onclick="setMode('real')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Waktu Nyata</button>
+                <button id="btnChallenge" onclick="setMode('challenge')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Tantangan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🕒 Area Utama Jam & Kontrol -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-4 flex flex-col items-center justify-center gap-6">
+        
+        <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 w-full flex flex-col items-center shadow-xl backdrop-blur-sm">
+            
+            <!-- Petunjuk -->
+            <p id="instructionText" class="text-xs text-slate-400 bg-slate-900/60 px-4 py-1.5 rounded-full border border-slate-700/50 mb-4">
+                👆 Sentuh & seret ujung jarum jam untuk memutar!
+            </p>
+
+            <!-- Jam Analog SVG -->
+            <div class="relative w-64 h-64 sm:w-80 sm:h-80 select-none">
+                <svg viewBox="0 0 300 300" class="w-full h-full">
+                    <!-- Lingkaran Jam -->
+                    <circle cx="150" cy="150" r="140" fill="#0f172a" stroke="#334155" stroke-width="8" />
+                    <circle cx="150" cy="150" r="130" fill="none" stroke="#1e293b" stroke-width="2" />
+
+                    <!-- Angka Jam (1-12) -->
+                    <g font-size="16" font-weight="bold" fill="#94a3b8" text-anchor="middle" dominant-baseline="central">
+                        <text x="150" y="35">12</text>
+                        <text x="207.5" y="50.4">1</text>
+                        <text x="249.6" y="92.5">2</text>
+                        <text x="265" y="150">3</text>
+                        <text x="249.6" y="207.5">4</text>
+                        <text x="207.5" y="249.6">5</text>
+                        <text x="150" y="265">6</text>
+                        <text x="92.5" y="249.6">7</text>
+                        <text x="50.4" y="207.5">8</text>
+                        <text x="35" y="150">9</text>
+                        <text x="50.4" y="92.5">10</text>
+                        <text x="92.5" y="50.4">11</text>
+                    </g>
+
+                    <!-- Jarum Pendek (Jam) -->
+                    <line id="hourHand" class="hand" x1="150" y1="150" x2="150" y2="85" stroke="#ef4444" stroke-width="7" stroke-linecap="round" />
+                    
+                    <!-- Jarum Panjang (Menit) -->
+                    <line id="minuteHand" class="hand" x1="150" y1="150" x2="150" y2="55" stroke="#3b82f6" stroke-width="5" stroke-linecap="round" />
+
+                    <!-- Titik Tengah Jam -->
+                    <circle cx="150" cy="150" r="8" fill="#f8fafc" />
+                </svg>
+            </div>
+
+            <!-- Tampilan Digital & Pembacaan Waktu -->
+            <div class="mt-6 text-center space-y-2">
+                <div id="digitalTime" class="text-3xl font-extrabold text-blue-400 font-mono tracking-wider">
+                    12:00
+                </div>
+                <div id="indonesianTime" class="text-sm font-medium text-slate-300">
+                    Jam Dua Belas Tepat
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 📜 JavaScript Logika Dropdown & Jam -->
+    <script>
+        // 1. Logika Klik Dropdown Navbar
+        function toggleDropdown() {
+            document.getElementById("myDropdown").classList.toggle("show");
+        }
+
+        // Tutup menu jika pengguna mengklik area di luar tombol
+        window.onclick = function(event) {
+            if (!event.target.matches('.dropbtn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        // 2. Logika Sederhana Jam Analog (Contoh Operasional)
+        let currentHour = 12;
+        let currentMinute = 0;
+
+        function updateClockDisplay() {
+            const minuteAngle = currentMinute * 6;
+            const hourAngle = (currentHour % 12) * 30 + (currentMinute * 0.5);
+
+            document.getElementById('minuteHand').style.transform = `rotate(${minuteAngle}deg)`;
+            document.getElementById('hourHand').style.transform = `rotate(${hourAngle}deg)`;
+            
+            const formattedTime = `${String(currentHour).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}`;
+            document.getElementById('digitalTime').innerText = formattedTime;
+        }
+
+        function setMode(mode) {
+            console.log("Mode diubah ke:", mode);
+            // Kamu bisa menghubungkan modul mode yang sudah ada sebelumnya di sini
+        }
+
+        // Inisialisasi Tampilan Awal Jam
+        updateClockDisplay();
+    </script>
+</body>
+</html>

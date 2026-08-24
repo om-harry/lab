@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi 3D Tata Surya - Hary Projects</title>
+  <style>
+    /* Pengaturan Layar Penuh 📱 */
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden; /* Menghilangkan scrollbar ganda */
+      background-color: #0f172a;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* 1. Navbar Atas 🧭 */
+    .top-navbar {
+      height: 50px;
+      background-color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      border-bottom: 1px solid #334155;
+      box-sizing: border-box;
+    }
+
+    .brand {
+      color: #38bdf8;
+      font-weight: bold;
+      text-decoration: none;
+      font-size: 1.1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .nav-links a {
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background-color: #334155;
+      color: #38bdf8;
+    }
+
+    /* 2. Layar Simulasi (Iframe) 🪟 */
+    .simulation-frame {
+      width: 100%;
+      height: calc(100vh - 50px); /* Sisa tinggi layar setelah dikurangi Navbar */
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar Atas 🧭 -->
+  <header class="top-navbar">
+    <a href="index.html" class="brand">Harry Lab</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="halaman-simulasi1.html" class="active">Tata Surya 3D</a>
+      <a href="halaman-simulasi2.html">Inti Bumi 3D</a>
+      <a href="halaman-simulasi3.html">Mengenal Tata Surya</a>
+      <a href="simulasi4.html">Simulasi 4</a>
+    </nav>
+  </header>
+
+  <!-- Layar Simulasi dari GitHub 🚀 -->
+  <iframe class="simulation-frame" src="https://om-harry.github.io/3dtatasurya/"></iframe>
+
+</body>
+</html>
